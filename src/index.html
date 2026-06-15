@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON Formatter &amp; Validator — Free Online JSON Beautifier</title>
+  <meta name="description" content="Free JSON formatter, validator, and minifier. Format and beautify JSON with 2 or 4 space indent. Validate JSON with error highlighting. Runs 100% in your browser." />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="JSON Formatter &amp; Validator — devnestio" />
+  <meta property="og:description" content="Format, validate, and minify JSON instantly — 100% browser-based, no server." />
+  <meta property="og:url" content="https://json-formatter-dev.pages.dev/" />
+  <meta property="og:locale" content="en_US" />
+  <link rel="canonical" href="https://json-formatter-dev.pages.dev/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="JSON Formatter &amp; Validator — devnestio" />
+  <meta name="twitter:description" content="Format, validate, and minify JSON instantly. 100% browser-based." />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "JSON Formatter & Validator",
+  "description": "Free JSON formatter, validator, and minifier — runs 100% in your browser",
+  "url": "https://json-formatter-dev.pages.dev/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "author": {"@type": "Organization", "name": "devnestio", "url": "https://devnestio.pages.dev"}
+}
+</script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3350;
+      --text: #e2e8f0;
+      --muted: #8892a4;
+      --accent: #6366f1;
+      --accent-light: #818cf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --radius: 8px;
+      --mono: 'Fira Code', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .privacy-banner {
+      background: linear-gradient(90deg, #064e3b, #065f46);
+      border-bottom: 1px solid #059669;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6ee7b7;
+      letter-spacing: 0.02em;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 18px 24px;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent-light);
+      letter-spacing: -0.5px;
+    }
+
+    .logo span { color: var(--muted); font-weight: 400; font-size: 14px; margin-left: 8px; }
+
+    .ad-slot-header {
+      background: var(--surface2);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      min-width: 160px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .editor-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .editor-layout { grid-template-columns: 1fr; }
+    }
+
+    .pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      flex-direction: column;
+      min-height: 520px;
+    }
+
+    .pane-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .pane-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent-light); }
+
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-light); border-color: var(--accent-light); color: #fff; }
+
+    .btn-sm {
+      font-size: 11px;
+      padding: 4px 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-sm:hover { border-color: var(--accent); color: var(--accent-light); }
+    .btn-sm.copied { border-color: var(--green); color: var(--green); }
+
+    .indent-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .indent-select:focus { border-color: var(--accent); }
+
+    #json-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.65;
+      padding: 14px 16px;
+      resize: none;
+      min-height: 420px;
+    }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 2px; }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active { background: var(--surface2); color: var(--text); }
+    .tab-btn:hover:not(.active) { color: var(--accent-light); }
+
+    /* Validation bar */
+    .validation-bar {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .validation-bar.visible { display: flex; }
+    .validation-bar.valid { color: var(--green); }
+    .validation-bar.invalid { color: var(--red); }
+
+    .val-detail {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    /* Output */
+    .output-content {
+      flex: 1;
+      overflow: auto;
+      min-height: 0;
+    }
+
+    .tab-panel { display: none; padding: 14px 16px; }
+    .tab-panel.active { display: block; }
+
+    #output-formatted {
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .json-key  { color: #93c5fd; }
+    .json-str  { color: #86efac; }
+    .json-num  { color: #60a5fa; }
+    .json-bool { color: #c084fc; }
+    .json-null { color: #9ca3af; }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+      padding: 40px 0;
+      font-family: var(--mono);
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: none;
+      align-items: center;
+      gap: 24px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface2);
+      border-radius: 0 0 var(--radius) var(--radius);
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .stats-bar.visible { display: flex; }
+
+    .stat-item { display: flex; flex-direction: column; gap: 2px; }
+
+    .stat-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: var(--mono);
+      color: var(--accent-light);
+    }
+
+    /* Tree view */
+    #output-tree {
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    details.tree-node { margin: 1px 0; }
+
+    details.tree-node > summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      padding: 1px 0;
+      border-radius: 3px;
+    }
+
+    details.tree-node > summary::-webkit-details-marker { display: none; }
+
+    details.tree-node > summary::before {
+      content: '▶';
+      font-size: 8px;
+      color: var(--muted);
+      transition: transform 0.12s;
+      display: inline-block;
+      width: 11px;
+      flex-shrink: 0;
+      margin-right: 2px;
+    }
+
+    details.tree-node[open] > summary::before { transform: rotate(90deg); }
+    details.tree-node > summary:hover { background: rgba(255,255,255,0.03); }
+
+    .tree-children {
+      padding-left: 18px;
+      border-left: 1px solid var(--border);
+      margin-left: 5px;
+    }
+
+    .tree-closing { padding-left: 13px; }
+
+    .tree-leaf { padding: 1px 0 1px 13px; }
+
+    .tree-key  { color: #93c5fd; }
+    .tree-colon { color: var(--muted); margin-right: 3px; }
+    .tree-str  { color: #86efac; }
+    .tree-num  { color: #60a5fa; }
+    .tree-bool { color: #c084fc; }
+    .tree-null { color: #9ca3af; }
+    .tree-bracket { color: var(--muted); }
+
+    .tree-count {
+      color: var(--muted);
+      font-size: 11px;
+      font-style: italic;
+      margin: 0 3px;
+    }
+
+    details[open] > summary .tree-count { display: none; }
+
+    .tree-bracket-inline-close { color: var(--muted); }
+    details[open] > summary .tree-bracket-inline-close { display: none; }
+
+    /* Ad slot */
+    .ad-slot {
+      min-height: 90px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent-light); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 480px) {
+      main { padding: 12px; }
+      .pane-header { padding: 10px 12px; }
+      .toolbar { gap: 4px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="privacy-banner">
+  <span>🔒</span>
+  All processing happens 100% in your browser — no data sent to server
+  <span>🔒</span>
+</div>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">JSON Formatter &amp; Validator <span>Free Online Tool</span></div>
+    <div class="ad-slot-header">
+      <div data-ea-publisher="devnestio" data-ea-type="text"></div>
+    </div>
+  </div>
+</header>
+
+<script async src="https://media.ethicalads.io/media/client/ethicalads.min.js"></script>
+
+<main>
+  <div class="editor-layout">
+
+    <!-- Input Pane -->
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Input JSON</span>
+        <div class="toolbar">
+          <select class="indent-select" id="indent-select" title="Indentation">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+          </select>
+          <button class="btn btn-primary" id="btn-format">Format</button>
+          <button class="btn" id="btn-minify">Minify</button>
+          <button class="btn" id="btn-sample">Sample</button>
+          <button class="btn" id="btn-clear">Clear</button>
+        </div>
+      </div>
+      <textarea
+        id="json-input"
+        placeholder='Paste your JSON here, or click "Sample" to load an example…'
+        spellcheck="false"
+        autocomplete="off"
+      ></textarea>
+    </div>
+
+    <!-- Output Pane -->
+    <div class="pane">
+      <div class="pane-header">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="formatted">Formatted</button>
+          <button class="tab-btn" data-tab="tree">Tree View</button>
+        </div>
+        <button class="btn btn-sm" id="btn-copy">Copy</button>
+      </div>
+      <div class="validation-bar" id="validation-bar"></div>
+      <div class="output-content">
+        <div class="tab-panel active" id="panel-formatted">
+          <div id="output-formatted"><div class="empty-state">// Output appears here…</div></div>
+        </div>
+        <div class="tab-panel" id="panel-tree">
+          <div id="output-tree"><div class="empty-state">// Tree view appears here…</div></div>
+        </div>
+      </div>
+      <div class="stats-bar" id="stats-bar">
+        <div class="stat-item">
+          <div class="stat-label">Keys</div>
+          <div class="stat-value" id="stat-keys">—</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Characters</div>
+          <div class="stat-value" id="stat-chars">—</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Lines</div>
+          <div class="stat-value" id="stat-lines">—</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Max Depth</div>
+          <div class="stat-value" id="stat-depth">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ad-slot" aria-label="Advertisement"><!-- EthicalAds slot --></div>
+</main>
+
+<footer>
+  <p>
+    JSON Formatter &amp; Validator &mdash; 100% client-side &bull;
+    No data transmitted &bull;
+    Part of <a href="https://devnestio.pages.dev" rel="noopener">devnestio</a>
+  </p>
+</footer>
+
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "placeholder"}'></script>
+
+<script>
+/* ── Pure logic (duplicated in test.js) ─────────────────────── */
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function posToLineCol(input, pos) {
+  var before = input.substring(0, pos);
+  var lines = before.split('\n');
+  return { line: lines.length, col: lines[lines.length - 1].length + 1 };
+}
+
+function parseJsonError(e, input) {
+  var msg = e.message;
+  var lineColMatch = msg.match(/line (\d+) column (\d+)/);
+  if (lineColMatch) {
+    return { message: msg, line: parseInt(lineColMatch[1]), col: parseInt(lineColMatch[2]) };
+  }
+  var posMatch = msg.match(/at position (\d+)/);
+  if (posMatch) {
+    var pos = parseInt(posMatch[1]);
+    var lc = posToLineCol(input, pos);
+    return { message: msg, line: lc.line, col: lc.col };
+  }
+  return { message: msg, line: null, col: null };
+}
+
+function validateJSON(input) {
+  if (!input || !input.trim()) {
+    return { valid: false, error: { message: 'Empty input', line: null, col: null } };
+  }
+  try {
+    JSON.parse(input);
+    return { valid: true };
+  } catch (e) {
+    return { valid: false, error: parseJsonError(e, input) };
+  }
+}
+
+function formatJSON(input, indent) {
+  var v = validateJSON(input);
+  if (!v.valid) return { ok: false, error: v.error };
+  return { ok: true, result: JSON.stringify(JSON.parse(input), null, indent) };
+}
+
+function minifyJSON(input) {
+  var v = validateJSON(input);
+  if (!v.valid) return { ok: false, error: v.error };
+  return { ok: true, result: JSON.stringify(JSON.parse(input)) };
+}
+
+function countKeys(obj) {
+  if (typeof obj !== 'object' || obj === null) return 0;
+  if (Array.isArray(obj)) {
+    return obj.reduce(function(sum, item) { return sum + countKeys(item); }, 0);
+  }
+  var keys = Object.keys(obj);
+  return keys.length + keys.reduce(function(sum, k) { return sum + countKeys(obj[k]); }, 0);
+}
+
+function getMaxDepth(obj, depth) {
+  if (depth === undefined) depth = 0;
+  if (typeof obj !== 'object' || obj === null) return depth;
+  var children = Array.isArray(obj) ? obj : Object.values(obj);
+  if (children.length === 0) return depth + 1;
+  var depths = children.map(function(c) { return getMaxDepth(c, depth + 1); });
+  return Math.max.apply(null, depths);
+}
+
+function getStats(parsed, rawInput) {
+  return {
+    keys:  countKeys(parsed),
+    chars: rawInput.length,
+    lines: rawInput.split('\n').length,
+    depth: getMaxDepth(parsed)
+  };
+}
+
+/* ── Syntax highlighting ─────────────────────────────────────── */
+
+function highlightJSON(json) {
+  return json.replace(
+    /("(\\u[\dA-Fa-f]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+    function(match) {
+      var esc = escHtml(match);
+      if (match[0] === '"') {
+        if (/:$/.test(match)) return '<span class="json-key">' + esc + '</span>';
+        return '<span class="json-str">' + esc + '</span>';
+      }
+      if (match === 'true' || match === 'false') return '<span class="json-bool">' + esc + '</span>';
+      if (match === 'null') return '<span class="json-null">' + esc + '</span>';
+      return '<span class="json-num">' + esc + '</span>';
+    }
+  );
+}
+
+/* ── Tree builder ────────────────────────────────────────────── */
+
+function buildTreeHTML(value, key) {
+  var keyPart = (key !== null && key !== undefined)
+    ? '<span class="tree-key">"' + escHtml(String(key)) + '"</span><span class="tree-colon">: </span>'
+    : '';
+
+  if (value === null)
+    return '<div class="tree-leaf">' + keyPart + '<span class="tree-null">null</span></div>';
+  if (typeof value === 'boolean')
+    return '<div class="tree-leaf">' + keyPart + '<span class="tree-bool">' + value + '</span></div>';
+  if (typeof value === 'number')
+    return '<div class="tree-leaf">' + keyPart + '<span class="tree-num">' + value + '</span></div>';
+  if (typeof value === 'string')
+    return '<div class="tree-leaf">' + keyPart + '<span class="tree-str">"' + escHtml(value) + '"</span></div>';
+
+  if (Array.isArray(value)) {
+    if (value.length === 0)
+      return '<div class="tree-leaf">' + keyPart + '<span class="tree-bracket">[ ]</span></div>';
+    var aCount = value.length + ' item' + (value.length !== 1 ? 's' : '');
+    var aItems = value.map(function(v, i) { return buildTreeHTML(v, i); }).join('');
+    return '<details class="tree-node" open>' +
+      '<summary>' + keyPart +
+        '<span class="tree-bracket">[</span>' +
+        '<span class="tree-count">&nbsp;' + aCount + '&nbsp;</span>' +
+        '<span class="tree-bracket-inline-close">]</span>' +
+      '</summary>' +
+      '<div class="tree-children">' + aItems + '</div>' +
+      '<div class="tree-closing"><span class="tree-bracket">]</span></div>' +
+    '</details>';
+  }
+
+  if (typeof value === 'object') {
+    var oKeys = Object.keys(value);
+    if (oKeys.length === 0)
+      return '<div class="tree-leaf">' + keyPart + '<span class="tree-bracket">{ }</span></div>';
+    var oCount = oKeys.length + ' key' + (oKeys.length !== 1 ? 's' : '');
+    var oItems = oKeys.map(function(k) { return buildTreeHTML(value[k], k); }).join('');
+    return '<details class="tree-node" open>' +
+      '<summary>' + keyPart +
+        '<span class="tree-bracket">{</span>' +
+        '<span class="tree-count">&nbsp;' + oCount + '&nbsp;</span>' +
+        '<span class="tree-bracket-inline-close">}</span>' +
+      '</summary>' +
+      '<div class="tree-children">' + oItems + '</div>' +
+      '<div class="tree-closing"><span class="tree-bracket">}</span></div>' +
+    '</details>';
+  }
+
+  return '<div class="tree-leaf">' + keyPart + escHtml(String(value)) + '</div>';
+}
+
+/* ── DOM references ──────────────────────────────────────────── */
+
+var jsonInput      = document.getElementById('json-input');
+var indentSelect   = document.getElementById('indent-select');
+var btnFormat      = document.getElementById('btn-format');
+var btnMinify      = document.getElementById('btn-minify');
+var btnSample      = document.getElementById('btn-sample');
+var btnClear       = document.getElementById('btn-clear');
+var btnCopy        = document.getElementById('btn-copy');
+var validationBar  = document.getElementById('validation-bar');
+var outputFormatted = document.getElementById('output-formatted');
+var outputTree     = document.getElementById('output-tree');
+var statsBar       = document.getElementById('stats-bar');
+var statKeys       = document.getElementById('stat-keys');
+var statChars      = document.getElementById('stat-chars');
+var statLines      = document.getElementById('stat-lines');
+var statDepth      = document.getElementById('stat-depth');
+
+var currentOutput = '';
+var debounceTimer = null;
+
+var SAMPLE_JSON = '{\n  "name": "devnestio",\n  "version": "1.0.0",\n  "description": "Free developer tools for engineers",\n  "features": [\n    "format",\n    "validate",\n    "minify",\n    "tree-view"\n  ],\n  "author": {\n    "name": "devnestio",\n    "url": "https://devnestio.pages.dev"\n  },\n  "config": {\n    "maxDepth": 10,\n    "indent": 2,\n    "enabled": true,\n    "timeout": null\n  }\n}';
+
+/* ── UI helpers ──────────────────────────────────────────────── */
+
+function showValidation(valid, message, detail) {
+  validationBar.className = 'validation-bar visible ' + (valid ? 'valid' : 'invalid');
+  validationBar.innerHTML =
+    '<span>' + (valid ? '✅' : '❌') + ' ' + escHtml(message) + '</span>' +
+    (detail ? '<span class="val-detail">' + escHtml(detail) + '</span>' : '');
+}
+
+function hideValidation() {
+  validationBar.className = 'validation-bar';
+  validationBar.innerHTML = '';
+}
+
+function setOutput(jsonStr) {
+  currentOutput = jsonStr;
+  outputFormatted.innerHTML = highlightJSON(jsonStr);
+  try {
+    var parsed = JSON.parse(jsonStr);
+    outputTree.innerHTML = buildTreeHTML(parsed, null);
+    var stats = getStats(parsed, jsonStr);
+    statKeys.textContent  = stats.keys;
+    statChars.textContent = stats.chars;
+    statLines.textContent = stats.lines;
+    statDepth.textContent = stats.depth;
+    statsBar.className = 'stats-bar visible';
+  } catch (e) {
+    outputTree.innerHTML = '<div class="empty-state">// Tree view unavailable for invalid JSON</div>';
+    statsBar.className = 'stats-bar';
+  }
+}
+
+function clearOutput() {
+  currentOutput = '';
+  outputFormatted.innerHTML = '<div class="empty-state">// Output appears here…</div>';
+  outputTree.innerHTML = '<div class="empty-state">// Tree view appears here…</div>';
+  statsBar.className = 'stats-bar';
+  hideValidation();
+}
+
+/* ── Live validation on input ────────────────────────────────── */
+
+jsonInput.addEventListener('input', function() {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(function() {
+    var raw = jsonInput.value;
+    if (!raw.trim()) { clearOutput(); return; }
+    var v = validateJSON(raw);
+    if (v.valid) {
+      var indent = parseInt(indentSelect.value);
+      var result = formatJSON(raw, indent);
+      if (result.ok) setOutput(result.result);
+      showValidation(true, 'Valid JSON');
+    } else {
+      var err = v.error;
+      var detail = err.line
+        ? 'Line ' + err.line + ', Col ' + err.col
+        : '';
+      showValidation(false, err.message, detail);
+      statsBar.className = 'stats-bar';
+    }
+  }, 250);
+});
+
+/* ── Buttons ─────────────────────────────────────────────────── */
+
+btnFormat.addEventListener('click', function() {
+  var raw = jsonInput.value;
+  if (!raw.trim()) return;
+  var indent = parseInt(indentSelect.value);
+  var result = formatJSON(raw, indent);
+  if (result.ok) {
+    setOutput(result.result);
+    showValidation(true, 'Valid JSON');
+  } else {
+    var err = result.error;
+    var detail = err.line ? 'Line ' + err.line + ', Col ' + err.col : '';
+    showValidation(false, err.message, detail);
+  }
+});
+
+btnMinify.addEventListener('click', function() {
+  var raw = jsonInput.value;
+  if (!raw.trim()) return;
+  var result = minifyJSON(raw);
+  if (result.ok) {
+    setOutput(result.result);
+    showValidation(true, 'Valid JSON — minified');
+  } else {
+    var err = result.error;
+    var detail = err.line ? 'Line ' + err.line + ', Col ' + err.col : '';
+    showValidation(false, err.message, detail);
+  }
+});
+
+btnSample.addEventListener('click', function() {
+  jsonInput.value = SAMPLE_JSON;
+  jsonInput.dispatchEvent(new Event('input'));
+});
+
+btnClear.addEventListener('click', function() {
+  jsonInput.value = '';
+  clearOutput();
+});
+
+btnCopy.addEventListener('click', function() {
+  if (!currentOutput) return;
+  navigator.clipboard.writeText(currentOutput).then(function() {
+    btnCopy.textContent = 'Copied!';
+    btnCopy.classList.add('copied');
+    setTimeout(function() {
+      btnCopy.textContent = 'Copy';
+      btnCopy.classList.remove('copied');
+    }, 1800);
+  }).catch(function() {
+    var ta = document.createElement('textarea');
+    ta.value = currentOutput;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btnCopy.textContent = 'Copied!';
+    setTimeout(function() { btnCopy.textContent = 'Copy'; }, 1800);
+  });
+});
+
+/* ── Tabs ────────────────────────────────────────────────────── */
+
+document.querySelectorAll('.tab-btn').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    var tab = btn.getAttribute('data-tab');
+    document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+    document.querySelectorAll('.tab-panel').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('panel-' + tab).classList.add('active');
+  });
+});
+
+/* ── Expose for test.js ──────────────────────────────────────── */
+
+window.__jsonFormatter = {
+  validateJSON: validateJSON,
+  formatJSON: formatJSON,
+  minifyJSON: minifyJSON,
+  countKeys: countKeys,
+  getMaxDepth: getMaxDepth,
+  getStats: getStats,
+  posToLineCol: posToLineCol
+};
+</script>
+
+</body>
+</html>
